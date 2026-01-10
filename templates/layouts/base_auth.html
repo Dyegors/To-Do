@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block layout_content %}
+    {% include "partials/messages.html" %}
+
+    <div class="absolute top-4 right-4">
+        {% include "partials/theme_toggle.html" %}
+    </div>
+
+    <div class="flex-grow flex items-center justify-center p-4">
+        <div class="card bg-base-100 w-full max-w-md shadow-2xl">
+            <div class="card-body">
+                {% block content %}
+                BASE_AUTH_CONTENT
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
