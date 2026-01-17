@@ -3,7 +3,8 @@
 <html lang="es-cl" data-theme="light"> <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Django To-Do{% endblock %}</title>
+    <title>{% block head_title %}Django To-Do{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'icon/icon.svg' %}">
 
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
     
@@ -11,7 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
     <script>
-      <!-- Se agrega el token automáticamente al hacer peticiones -->
+        // Se agrega el token automáticamente al hacer peticiones HTMX
         document.body.addEventListener('htmx:configRequest', (event) => {
             event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
         });
@@ -29,6 +30,8 @@
     
     {% block layout_content %}
     {% endblock %}
+
+    <script src="{% static 'js/auth.js' %}"></script>
 
 </body>
 </html>

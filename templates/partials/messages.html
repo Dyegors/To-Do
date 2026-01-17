@@ -1,7 +1,7 @@
 {% if messages %}
 <div class="toast toast-top toast-center z-50">
     {% for message in messages %}
-        <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} shadow-lg">
+        <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} shadow-lg text-xs sm:text-sm max-w-xs sm:max-w-md">
             <span>{{ message }}</span>
         </div>
     {% endfor %}
@@ -9,6 +9,6 @@
 <script>
     setTimeout(() => {
         document.querySelectorAll('.toast').forEach(t => t.remove());
-    }, 4000);
+    }, 5000);
 </script>
 {% endif %}

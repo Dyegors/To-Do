@@ -1,0 +1,86 @@
+{% extends "layouts/base_auth.html" %}
+{% load i18n %}
+{% load socialaccount %}
+
+{% block head_title %}{% trans "Signup" %}{% endblock %}
+
+{% block content %}
+
+<div class="text-center mb-3">
+    <h1 class="text-2xl sm:text-3xl font-bold">Crear Cuenta</h1>
+    <p class="py-2 text-sm sm:text-base">Únete para organizar tus tareas</p>
+</div>
+
+<div class="flex flex-col gap-2">
+    <a href="{% provider_login_url 'google'%}" class="btn bg-white text-black border-[#e5e5e5] w-full btn-sm sm:btn-md hover:bg-gray-50">
+        <svg aria-label="Google logo" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g><path d="m0 0H512V512H0" fill="#fff"></path><path fill="#34a853" d="M153 292c30 82 118 95 171 60h62v48A192 192 0 0190 341"></path><path fill="#4285f4" d="m386 400a140 175 0 0053-179H260v74h102q-7 37-38 57"></path><path fill="#fbbc02" d="m90 341a208 200 0 010-171l63 49q-12 37 0 73"></path><path fill="#ea4335" d="m153 219c22-69 116-109 179-50l55-54c-78-75-230-72-297 55"></path></g></svg>
+        <span class="hidden sm:inline">Conectar con Google</span>
+        <span class="sm:hidden">Google</span>
+    </a>
+    
+    <a href="{% provider_login_url 'github'%}" class="btn bg-black text-white border-black w-full btn-sm sm:btn-md hover:bg-gray-800">
+        <svg aria-label="GitHub logo" width="16" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" d="M12,2A10,10 0 0,0 2,12C2,16.42 4.87,20.17 8.84,21.5C9.34,21.58 9.5,21.27 9.5,21C9.5,20.77 9.5,20.14 9.5,19.31C6.73,19.91 6.14,17.97 6.14,17.97C5.68,16.81 5.03,16.5 5.03,16.5C4.12,15.88 5.1,15.9 5.1,15.9C6.1,15.97 6.63,16.93 6.63,16.93C7.5,18.45 8.97,18 9.54,17.76C9.63,17.11 9.89,16.67 10.17,16.42C7.95,16.17 5.62,15.31 5.62,11.5C5.62,10.39 6,9.5 6.65,8.79C6.55,8.54 6.2,7.5 6.75,6.15C6.75,6.15 7.59,5.88 9.5,7.17C10.29,6.95 11.15,6.84 12,6.84C12.85,6.84 13.71,6.95 14.5,7.17C16.41,5.88 17.25,6.15 17.25,6.15C17.8,7.5 17.45,8.54 17.35,8.79C18,9.5 18.38,10.39 18.38,11.5C18.38,15.32 16.04,16.16 13.81,16.41C14.17,16.72 14.5,17.33 14.5,18.26C14.5,19.6 14.5,20.68 14.5,21C14.5,21.27 14.66,21.59 15.17,21.5C19.14,20.16 22,16.42 22,12A10,10 0 0,0 12,2Z"></path></svg>
+        <span class="hidden sm:inline">Conectar con GitHub</span>
+        <span class="sm:hidden">GitHub</span>
+    </a>
+</div>  
+
+<div class="divider text-xs sm:text-sm">O regístrate con email</div>
+
+<form class="signup" id="signup_form" method="post" action="{% url 'account_signup' %}">
+    {% csrf_token %}
+
+    {% for field in form %}
+        <div class="form-control w-full mb-3">
+            <label class="label">
+                <span class="label-text text-xs sm:text-sm">{{ field.label }}</span>
+            </label>
+            <div class="relative">
+                <input type="{{ field.field.widget.input_type }}" 
+                       name="{{ field.name }}" 
+                       id="{{ field.id_for_label }}"
+                       class="input input-bordered w-full input-sm sm:input-md {% if 'password' in field.name %}pr-10{% endif %} {% if field.errors %}input-error{% endif %}"
+                       placeholder="{{ field.label }}"
+                       {% if field.field.required %}required{% endif %}>
+                
+                {% if 'password' in field.name %}
+                <button type="button" 
+                        class="absolute right-2 top-1/2 -translate-y-1/2 btn btn-ghost btn-xs sm:btn-sm btn-circle"
+                        onclick="togglePassword('{{ field.id_for_label }}', this)">
+                    <svg class="eye-open h-4 w-4 sm:h-5 sm:w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    <svg class="eye-closed h-4 w-4 sm:h-5 sm:w-5 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                    </svg>
+                </button>
+                {% endif %}
+            </div>
+            
+            {% if field.errors %}
+                <label class="label">
+                    <small class="label-text-alt text-error">{{ field.errors.0 }}</small>
+                </label>
+            {% endif %}
+
+            {% if field.help_text and field.name == 'password1' %}
+                <div class="mt-2 ml-1 text-base-content/70">
+                    <small>
+                        <div class="text-[10px] sm:text-xs [&_ul]:list-disc [&_ul]:pl-4 [&_li]:mb-1">
+                            {{ field.help_text|safe }}
+                        </div>
+                    </small>
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <button class="btn btn-primary w-full mt-6 btn-sm sm:btn-md" type="submit">Registrarse</button>
+</form>
+
+<div class="text-center mt-4">
+    <p class="text-xs sm:text-base">¿Ya tienes cuenta? <a href="{{ login_url }}" class="link link-primary">Ingresa aquí</a></p>
+</div>
+
+{% endblock %}

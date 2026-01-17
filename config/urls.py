@@ -1,8 +1,10 @@
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import RedirectView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", include("users.urls")),
+    path("", RedirectView.as_view(url="/accounts/login/", permanent=False)),
+    path("accounts/", include("allauth.urls")),
     path("todo/", include("todos.urls")),
 ]

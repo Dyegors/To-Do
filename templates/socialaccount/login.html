@@ -1,0 +1,49 @@
+{% extends "layouts/base_auth.html" %}
+{% load i18n %}
+
+{% block head_title %}{% trans "Social Account Login" %}{% endblock %}
+
+{% block content %}
+
+<div class="text-center mb-6">
+    <h1 class="text-2xl sm:text-3xl font-bold">Conectar Cuenta Social</h1>
+    <p class="py-2 text-sm sm:text-base">Vincula tu cuenta de {{ provider.name }}</p>
+</div>
+
+<div class="alert alert-info mb-6">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <div class="text-sm">
+        <p>Estás a punto de usar tu cuenta de <strong>{{ provider.name }}</strong> para iniciar sesión en TodoApp.</p>
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+
+    {% if form.errors %}
+        <div class="alert alert-error mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="text-sm">Hubo un error al conectar tu cuenta. Intenta de nuevo.</span>
+        </div>
+    {% endif %}
+
+    <button class="btn btn-primary w-full btn-sm sm:btn-md mb-3" type="submit">
+        Continuar con {{ provider.name }}
+    </button>
+    
+    <a href="{% url 'account_login' %}" class="btn btn-outline w-full btn-sm sm:btn-md">
+        Cancelar
+    </a>
+</form>
+
+<div class="divider"></div>
+
+<div class="text-center">
+    <p class="text-xs sm:text-base text-base-content/70">Al continuar, aceptas nuestros términos y condiciones</p>
+</div>
+
+{% endblock %}

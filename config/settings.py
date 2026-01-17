@@ -41,9 +41,17 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sites",
     "users",
     "todos",
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
+    "allauth.socialaccount.providers.github",
 ]
+
+SITE_ID = 1
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -53,6 +61,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -132,3 +141,52 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Modelo de usuario personalizado
 AUTH_USER_MODEL = "users.CustomUser"
+
+AUTHENTICATION_BACKENDS = [
+    # Needed to login by username in Django admin, regardless of `allauth`
+    "django.contrib.auth.backends.ModelBackend",
+    # `allauth` specific authentication methods, such as login by email
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+
+# EMAIL_BACKEND no muestra los correos correctamente en la consola porque
+# le agrega un signo igual(=) a las url de verificación y eso hace que no funcionen bien
+# key/87cfc0cb41d64d17b476e5cbda7=cff55-d2egn1-9808976a7df87f392dc48961d7cd197c/ => MALO
+# key/87cfc0cb41d64d17b476e5cbda7cff55-d2egn1-9808976a7df87f392dc48961d7cd197c/ => BUENO
+# accounts/co=nfirm-email/MTU:1vg4xy:LfGl7dgi0AxoI3Kwb8BJZWbrYfGS3ygSd8luPYWsZRE/ => MALO
+# accounts/confirm-email/MTU:1vg4xy:LfGl7dgi0AxoI3Kwb8BJZWbrYfGS3ygSd8luPYWsZRE/ => BUENO
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'noreply@localhost'
+EMAIL_USE_LOCALTIME = True
+EMAIL_SUBJECT_PREFIX = ''
+
+LOGIN_REDIRECT_URL = "/todo/"
+LOGOUT_REDIRECT_URL = "/accounts/login/"
+
+ACCOUNT_LOGIN_METHODS = {"username", "email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "username*", "password1*", "password2*"]
+# Uso de mandatory para verificar la cuenta antes de iniciar sesión
+# y tener la funcionalida de mezclar cuentas sociales y locales
+ACCOUNT_EMAIL_VERIFICATION = "mandatory" # Opciones: "mandatory", "optional", "none"
+ACCOUNT_UNIQUE_EMAIL = True
+
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'SCOPE': [
+            'profile',
+            'email',
+        ],
+        'OAUTH_PKCE_ENABLED': True,
+        'EMAIL_AUTHENTICATION': True,
+        'VERIFY_EMAIL': True,
+    },
+    'github': {
+        'SCOPE': [
+            'user',
+        ],
+        'VERIFY_EMAIL': True,
+        'EMAIL_AUTHENTICATION': True,
+    }
+}
+
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
